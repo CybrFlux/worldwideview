@@ -13,11 +13,11 @@ WorldWideView is a **real-time geospatial intelligence engine** visualizing live
 | Framework | Next.js 16 (App Router, `output: "standalone"`) |
 | Language | TypeScript 5, strict mode |
 | 3D Engine | CesiumJS + Resium (Google Photorealistic 3D Tiles) |
-| State | Zustand (9 slices: globe, layers, timeline, ui, filter, data, config, favorites, geojson) |
+| State | Zustand (8 slices: globe, layers, timeline, ui, filter, data, config, favorites). GeoJSON imports live in `configSlice.localImports` + `src/lib/geojson/`, not a dedicated slice |
 | Event Bus | Custom typed `DataBus` (pub/sub singleton) |
 | Styling | Vanilla CSS — **no Tailwind** |
 | Database | PostgreSQL via Prisma 7 |
-| Auth | NextAuth v5 beta (Credentials provider, JWT sessions) |
+| Auth | Better Auth 1.6.x (`src/lib/better-auth.ts`, handler at `/api/ba/[...all]`; email/password + API-key + JWT plugins, Prisma adapter). Supabase SSR (`@supabase/ssr`) for the cloud edition per ADR-003 |
 | Package Manager | pnpm (monorepo with `pnpm-workspace.yaml`) |
 | Testing | Vitest + jsdom + React Testing Library |
 | Deployment | Docker multi-stage build → Coolify |
@@ -31,10 +31,10 @@ Agents MUST respect these at all times:
 - **Plugin source of truth**: `@worldwideview/wwv-plugin-sdk` — never define plugin types locally.
 - **All-Bundle Model**: every plugin is dynamically imported via `loadPluginFromManifest` using `import(/* webpackIgnore: true */ entry)`. Legacy `StaticDataPlugin` / `DeclarativePlugin` runtimes are deprecated.
 - **Agnostic frontend**: each plugin **MUST declare its own `streamUrl`**; do not assume one shared pipe.
-- **Nine Zustand slices** under `src/core/state/`: access via `useStore` in React, `useStore.getState()` elsewhere.
+- **Eight Zustand slices** under `src/core/state/` (globe, layers, timeline, ui, filter, data, config, favorites): access via `useStore` in React, `useStore.getState()` elsewhere.
 - **Primitive-based rendering**: Point/Billboard/Label/Polyline collections only. Never mix `size`/`outlineWidth`/`outlineColor` onto billboard entities — GPU silently clips.
 - **Three editions** via `NEXT_PUBLIC_WWV_EDITION` (`local` / `cloud` / `demo`); feature flags in `src/core/edition.ts`.
-- **Nested git clones**: `local-plugins/` (community plugins) and `local-seeders/community/` + `local-seeders/private/` (seeders) are **independent git repos cloned inside this repo, gitignored from it**. Each has its own remote. Run `git pull` inside each before editing; commits/pushes there go to their own upstream — not to `worldwideview`. See `.agents/context/ecosystem-repositories.md`.
+- **Nested git clones**: `local-plugins/` (community plugins) and `local-seeders/community/` + `local-seeders/private/` (seeders) are **independent git repos cloned inside this repo, gitignored from it**. Each has its own remote. Run `git pull` inside each before editing; commits/pushes there go to their own upstream — not to `worldwideview`. (`local-plugins/` ↔ `silvertakana/wwv-plugins`; seeders ↔ their own repos.)
 
 ---
 
@@ -67,7 +67,7 @@ Agents MUST respect these at all times:
 
 ## 6. Environment & Configuration
 
-See `.agents/context/environment-config.md` for required environment variables and secrets.
+See `.env.example` for required environment variables, and `docs/deployment.md` for secrets and per-edition configuration.
 
 ---
 
@@ -81,7 +81,7 @@ pnpm test         # Vitest
 pnpm db:reset     # Wipe + re-migrate DB (destructive)
 ```
 
-See `.agents/context/` → [deployment and testing details in `.agents/rules/deployment-and-testing.md`] for Docker architecture, Coolify rules, and CSP headers.
+See `.agents/rules/deployment-and-testing.md` and `docs/deployment.md` for Docker architecture, Coolify rules, and CSP headers.
 
 ---
 
@@ -95,7 +95,7 @@ These load automatically when you read/edit files matching their paths:
 | `.agents/rules/state-management.md` | `src/core/state/**`, `src/components/**` |
 | `.agents/rules/plugin-architecture.md` | `src/core/plugins/**`, `packages/wwv-plugin-*/src/**`, `local-plugins/**` |
 | `.agents/rules/marketplace-architecture.md` | `src/lib/marketplace/**`, `src/app/api/marketplace/**` |
-| `.agents/rules/cloud-auth-architecture.md` | `src/lib/auth*`, `src/app/api/auth/**`, `src/core/auth.ts` |
+| `.agents/rules/cloud-auth-architecture.md` | `src/lib/auth*`, `src/lib/better-auth.ts`, `src/app/api/auth/**`, `src/app/api/ba/**` |
 | `.agents/rules/database-migrations.md` | `prisma/**` |
 | `.agents/rules/monorepo-workflow.md` | `packages/**`, `pnpm-workspace.yaml`, `local-plugins/**` |
 | `.agents/rules/data-engine-architecture.md` | `packages/**`, `local-seeders/**`, `docker-compose.yml` |
@@ -107,25 +107,22 @@ These load automatically when you read/edit files matching their paths:
 
 ## 9. On-Demand Context (read explicitly when needed)
 
-See `.agents/context/INDEX.md` for the full navigation table. Key files:
+> Deep-dive notes formerly under `.agents/context/**` are **author-local and gitignored** (`.gitignore` line for `/.agents/context/`) — they are not present in a fresh clone. Use the tracked, in-repo sources below.
 
-| When to read | File |
-|---|---|---|
-| Product vision, business model, Edition system | `.agents/context/platform-architecture.md` |
-| Finding files, repo layout | `.agents/context/directory-structure.md` |
-| Routing fix to correct repository | `.agents/context/ecosystem-repositories.md` |
-| Next.js, data pipeline, Redis, DB schema | `.agents/context/application-architecture.md` |
-| Debugging plugin data, namespace collisions | `.agents/context/troubleshooting-and-debugging.md` |
-| SSH, Coolify MCP | `.agents/context/server-management.md` |
-| Coding principles, Definition of Done | `.agents/context/coding-principles.md` |
-| `.env` variables and secrets | `.agents/context/environment-config.md` |
-| Subagents and agent routing | `.agents/context/subagents.md` |
-| GSD planning, junction policy, worktree planning | `.agents/context/gsd-planning.md` |
-| Tool selection, search strategy, workload distribution | `.agents/context/tool-selection.md` |
-| Graphify queries | `.agents/context/graphify-usage.md` |
-| Slash commands | `.agents/context/slash-commands.md` |
-| OpenCode vs Claude Code tooling differences | `.agents/context/opencode-compatibility.md` |
-| Canonical terminology across all systems | `.agents/context/terminology.md` |
+| When to read | Tracked source |
+|---|---|
+| Product vision, editions, business model | `docs/project-overview.md`, `ROADMAP.md`, `src/core/edition.ts` |
+| App architecture (Next.js, data pipeline, Redis, DB) | `docs/ARCHITECTURE.md` |
+| Finding files, repo layout | `docs/files.md` |
+| Routing a fix to the correct repository | §3 "Nested git clones" above |
+| `.env` variables and secrets | `.env.example`, `docs/deployment.md` |
+| SSH, Coolify, deployment | `docs/deployment.md`, `.agents/rules/deployment-and-testing.md` |
+| Coding principles, Definition of Done | `CONTRIBUTING.md`, `docs/development.md` |
+| Subagents and agent routing | `.agents/agents/**` |
+| Slash commands | §10 below, `.agents/commands/**`, `.agents/workflows/**` |
+| Feature flags | `docs/feature-flags.md` |
+| MCP usage, agent bus | `docs/mcp-quickstart.md`, `docs/agent-bus.md` |
+| Debugging plugin data | `.agents/rules/plugin-architecture.md`, `.agents/rules/data-engine-architecture.md` |
 
 ---
 
@@ -173,4 +170,4 @@ See `.agents/context/INDEX.md` for the full navigation table. Key files:
 
 > **Always interface-based, extensible, composable, modular. Never band-aids on band-aids.**
 
-Read `.agents/context/coding-principles.md` before any non-trivial code change.
+Read `CONTRIBUTING.md` and `docs/development.md` before any non-trivial code change.

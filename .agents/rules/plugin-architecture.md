@@ -60,7 +60,7 @@ mapWebsocketPayload(payload: any, _existingEntities: GeoEntity[]): GeoEntity[] {
 ```
 
 > [!WARNING]
-> If `getPollingInterval()` returns `0` but the seeder sends an object payload, you **MUST** implement `mapWebsocketPayload`. Without it, `WsClient` drops the data silently. See `data-engine-architecture.md §7` for the exact rule.
+> If `getPollingInterval()` returns `0` but the seeder sends an object payload, you **MUST** implement `mapWebsocketPayload`. Without it, `WsClient` logs a `console.warn` and drops the data (no UI indication — invisible to end users). See `data-engine-architecture.md §7` for the exact rule.
 
 ### `mapWebsocketPayload` Signature
 
@@ -195,7 +195,7 @@ When writing `fetch` implementations for plugins, or tracing why an entity dropp
 ## Capability Declarations
 
 
-Every plugin declares what it can access. Undeclared capabilities are **blocked at runtime**.
+Every plugin declares what it can access via manifest `capabilities`. **Runtime enforcement is not yet implemented** — capability gating (a `PluginPermissionError` thrown from the host-controlled `PluginContext` facade) and Web Worker sandboxing for unverified plugins are planned (ROADMAP Stage 9). Today the declarations are advisory metadata used for the trust/verification UI, not a runtime security boundary.
 
 ```typescript
 type PluginCapability =

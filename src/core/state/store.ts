@@ -33,8 +33,9 @@ export type AppStore = GlobeSlice &
 /**
  * The primary hook for accessing and modifying the application state.
  *
- * This combined store provides access to all nine state slices:
+ * This combined store provides access to all eight state slices:
  * globe, layers, timeline, ui, filter, data, config, and favorites.
+ * (GeoJSON imports are not a slice — they live in config's localImports.)
  */
 export const useStore = create<AppStore>((...args) => ({
     ...createGlobeSlice(...args),
