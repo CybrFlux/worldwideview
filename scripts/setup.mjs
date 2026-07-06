@@ -28,6 +28,11 @@ if (!existsSync(EXAMPLE)) {
 
 const secret = randomBytes(32).toString("hex");
 const encryptionKey = randomBytes(32).toString("hex");
+// Random local Postgres password so no two dev machines share the weak
+// hardcoded `postgres` credential. docker-compose requires POSTGRES_PASSWORD
+// (no fallback), so this must be written before the stack can start.
+const postgresUser = "postgres";
+const postgresPassword = randomBytes(24).toString("hex");
 let content = readFileSync(EXAMPLE, "utf8");
 
 // Fill in the BETTER_AUTH_SECRET line
@@ -44,6 +49,27 @@ if (content.includes("ENCRYPTION_MASTER_KEY=")) {
     content += `\nENCRYPTION_MASTER_KEY=${encryptionKey}\n`;
 }
 
+// Fill in the Postgres credentials (required by docker-compose, no fallback).
+if (content.includes("POSTGRES_USER=")) {
+    content = content.replace(/^POSTGRES_USER=.*$/m, `POSTGRES_USER=${postgresUser}`);
+} else {
+    content += `\nPOSTGRES_USER=${postgresUser}\n`;
+}
+
+if (content.includes("POSTGRES_PASSWORD=")) {
+    content = content.replace(/^POSTGRES_PASSWORD=.*$/m, `POSTGRES_PASSWORD=${postgresPassword}`);
+} else {
+    content += `\nPOSTGRES_PASSWORD=${postgresPassword}\n`;
+}
+
+// Keep DATABASE_URL's credentials in sync with the generated Postgres password.
+if (content.includes("DATABASE_URL=")) {
+    content = content.replace(
+        /^DATABASE_URL=postgresql:\/\/[^:]+:[^@]+@/m,
+        `DATABASE_URL=postgresql://${postgresUser}:${postgresPassword}@`,
+    );
+}
+
 // Strip comment-only sections (keep values)
 content = content
     .split("\n")
@@ -56,6 +82,6 @@ content = content
 
 writeFileSync(TARGET, content, "utf8");
 
-console.log("✅ .env.local created with generated BETTER_AUTH_SECRET and ENCRYPTION_MASTER_KEY.");
+console.log("✅ .env.local created with generated BETTER_AUTH_SECRET, ENCRYPTION_MASTER_KEY, and POSTGRES_PASSWORD.");
 console.log("   Fill in any optional API keys (Cesium, Bing, OpenSky, etc.)");
 console.log("   then run: pnpm dev");
