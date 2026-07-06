@@ -23,7 +23,8 @@ WorldWideView utilizes a monolithic Zustand store located at `src/core/state/sto
 | **Data** | Entity registry | `entitiesByPlugin` |
 | **Config** | User preferences | `pollingIntervals`, `pluginSettings` |
 | **Favorites**| Pinned entities | `favoriteIds` |
-| **GeoJSON** | Local files loaded in | `localImports` |
+
+> There are **8** slices. GeoJSON imports are **not** a separate slice — they live in **Config** (`localImports`) plus `src/lib/geojson/`.
 
 ## When to Apply
 When passing deep state across components, or when a plugin must push state configurations onto the screen.
