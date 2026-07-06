@@ -1,0 +1,54 @@
+/**
+ * header.css
+ * Styles for the header dropdown menus (theme + time window) extracted from the
+ * inline style objects that previously lived in Header.tsx. Colors and radii use
+ * design tokens; see DESIGN.md §2 and §4.
+ */
+
+/* Trigger button that carries an icon plus a chevron (theme selector). */
+.header-menu__trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Compact, transparent variant used inside the mobile header actions row. */
+.header-menu__trigger--bare {
+    padding: 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    gap: 4px;
+}
+
+/* Rotating chevron affordance shared by all header dropdown triggers. */
+.header-menu__chevron {
+    opacity: 0.6;
+    transition: transform var(--duration-normal, 0.2s) ease;
+}
+
+.header-menu__chevron--open {
+    transform: rotate(180deg);
+}
+
+/* Dropdown option laid out as icon + label (theme menu). */
+.dropdown-option--with-icon {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-start;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* Plain full-width dropdown option (time-window menu). */
+.dropdown-option--plain {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
