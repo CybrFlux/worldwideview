@@ -45,6 +45,39 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm audit --audit-level high || true
 
+  # Trivy filesystem / dependency scan of the repository source and lockfiles.
+  # This complements the Trivy IMAGE scans in docker-publish.yml / shared-docker.yml
+  # (which scan the built container) by scanning the checked-out tree and manifests
+  # directly. Findings are surfaced in the GitHub Security tab via SARIF upload;
+  # the scan itself is non-blocking (exit-code 0) so pre-existing transitive vulns
+  # do not turn CI red. Tighten exit-code once the dependency audit is clean.
+  trivy-fs:
+    name: Trivy Filesystem Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Trivy filesystem scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy-fs-results.sarif
+          exit-code: "0"
+          ignore-unfixed: true
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+      - name: Upload Trivy filesystem results to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-fs-results.sarif
+          category: trivy-fs
+
   ascii-lint:
     name: ASCII Lint
     runs-on: ubuntu-latest
