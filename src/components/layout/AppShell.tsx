@@ -43,6 +43,7 @@ import { MobileHudBar } from "./MobileHudBar";
 import { AgentBusSubscriber } from "./AgentBusSubscriber";
 import { DataBusSubscriber } from "./DataBusSubscriber";
 import { Header } from "./Header";
+import { useViewLink } from "@/features/share/useViewLink";
 
 const GlobeView = dynamic(() => import("@/core/globe/GlobeView"), {
     ssr: false,
@@ -70,6 +71,9 @@ export function AppShell() {
 } = useMarketplaceSync(hostReady);
     const setTheme = useStore((s) => s.setTheme);
     const theme = useStore((s) => s.theme);
+
+    // Apply an incoming `#v=` view-link (camera/layers/filters/timeline) on load.
+    useViewLink();
 
     // Hydrate theme on mount
     useEffect(() => {

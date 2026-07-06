@@ -25,6 +25,7 @@ import { SearchBar } from "./SearchBar";
 import { authClient } from "@/lib/auth-client";
 import { ApiKeysTab } from "./ApiKeysTab";
 import { PersonalApiKeysSection } from "./PersonalApiKeysSection";
+import { ShareButton } from "@/features/share/ShareButton";
 import "./timeSelect.css";
 
 const REGIONS = [
@@ -280,6 +281,7 @@ export function Header() {
  width: 1, height: 20, background: "var(--border-subtle)", flexShrink: 0
 }}
               />
+              <ShareButton />
               <button
                 type="button"
                 className="btn btn--glow"
