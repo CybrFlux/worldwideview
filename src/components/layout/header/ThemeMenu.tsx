@@ -46,7 +46,7 @@ export function ThemeMenu({ variant = "desktop" }: ThemeMenuProps) {
     const theme = useStore((s) => s.theme);
     const setTheme = useStore((s) => s.setTheme);
     const {
- isOpen, position, triggerRef, toggle, close
+ isOpen, position, triggerRef, menuRef, toggle, close
 } = useAnchoredDropdown<HTMLButtonElement>();
 
     const iconSize = variant === "mobile" ? 16 : 14;
@@ -79,7 +79,7 @@ export function ThemeMenu({ variant = "desktop" }: ThemeMenuProps) {
           </button>
         </div>
         {isOpen && (
-          <div className="dropdown-menu" role="menu" style={{ top: position.top, right: position.right - 2 }}>
+          <div ref={menuRef} className="dropdown-menu" role="menu" style={{ top: position.top, right: position.right - 2 }}>
             {THEMES.map((th) => {
                 const Icon = th.icon;
                 return (

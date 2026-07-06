@@ -28,6 +28,13 @@ export interface UseAnchoredDropdownResult<T extends HTMLElement> {
     position: AnchorPosition;
     /** Ref to attach to the trigger button that anchors the menu. */
     triggerRef: React.RefObject<T | null>;
+    /**
+     * Ref to attach to the floating menu element. The menu renders as a sibling
+     * of the trigger (not a child), so the outside-click handler must know about
+     * it — otherwise a mousedown on a menu option counts as "outside", closing
+     * the menu before the option's click can fire.
+     */
+    menuRef: React.RefObject<HTMLDivElement | null>;
     /** Toggle the menu, recomputing the anchor position when opening. */
     toggle: () => void;
     /** Imperatively close the menu. */
@@ -51,6 +58,7 @@ export function useAnchoredDropdown<T extends HTMLElement = HTMLButtonElement>()
     const [isOpen, setIsOpen] = useState(false);
     const [position, setPosition] = useState<AnchorPosition>({ top: 0, right: 0 });
     const triggerRef = useRef<T | null>(null);
+    const menuRef = useRef<HTMLDivElement | null>(null);
 
     const close = useCallback(() => setIsOpen(false), []);
 
@@ -71,7 +79,10 @@ export function useAnchoredDropdown<T extends HTMLElement = HTMLButtonElement>()
         if (!isOpen) return;
 
         const handlePointerDown = (event: MouseEvent) => {
-            if (triggerRef.current?.contains(event.target as Node)) return;
+            const target = event.target as Node;
+            // Ignore clicks on the trigger (toggle handles it) and anywhere inside
+            // the menu (so selecting an option doesn't close it before onClick).
+            if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
             setIsOpen(false);
         };
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -87,6 +98,6 @@ export function useAnchoredDropdown<T extends HTMLElement = HTMLButtonElement>()
     }, [isOpen]);
 
     return {
-        isOpen, position, triggerRef, toggle, close
+        isOpen, position, triggerRef, menuRef, toggle, close
     };
 }

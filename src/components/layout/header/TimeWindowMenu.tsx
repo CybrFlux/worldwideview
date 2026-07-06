@@ -25,7 +25,7 @@ export function TimeWindowMenu() {
     const timeWindow = useStore((s) => s.timeWindow);
     const setTimeWindow = useStore((s) => s.setTimeWindow);
     const {
- isOpen, position, triggerRef, toggle, close
+ isOpen, position, triggerRef, menuRef, toggle, close
 } = useAnchoredDropdown<HTMLButtonElement>();
 
     return (
@@ -52,7 +52,7 @@ export function TimeWindowMenu() {
           </button>
         </div>
         {isOpen && (
-          <div className="dropdown-menu" role="menu" style={{ top: position.top, right: position.right - 2 }}>
+          <div ref={menuRef} className="dropdown-menu" role="menu" style={{ top: position.top, right: position.right - 2 }}>
             {TIME_WINDOWS.map((tw) => (
               <button
                 type="button"
