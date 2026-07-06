@@ -2,17 +2,20 @@
  * @file FeedbackDialog.tsx
  * @description A comprehensive feedback and bug reporting interface.
  * Supports categorization, screenshot capture via getDisplayMedia,
- * file uploads, and automatic diagnostic log attachment.
+ * file uploads, and automatic diagnostic log attachment. Screenshot/upload
+ * state lives in useScreenshotCapture; previews render via AttachmentStrip.
  */
 
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { X, Paperclip, Upload } from "lucide-react";
-import Image from "next/image";
+import React, { useState } from "react";
+import { X } from "lucide-react";
 import { useStore } from "@/core/state/store";
 import { getCapturedLogs } from "@/lib/logCatcher";
 import { trackEvent } from "@/lib/analytics";
+import { useScreenshotCapture } from "./useScreenshotCapture";
+import { AttachmentStrip } from "./AttachmentStrip";
+import { FeedbackTypeSelector } from "./FeedbackTypeSelector";
 import styles from "./FeedbackDialog.module.css";
 
 /**
@@ -37,79 +40,17 @@ export function FeedbackDialog() {
         }
         return "";
     });
-    const [screenshots, setScreenshots] = useState<string[]>([]);
-    const [takingScreenshot, setTakingScreenshot] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // Initial state set via useState initializer
+    const {
+        screenshots, takingScreenshot, fileInputRef,
+        handleTakeScreenshot, handleFileUpload, removeScreenshot, resetScreenshots,
+    } = useScreenshotCapture();
 
     const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newEmail = e.target.value;
         setEmail(newEmail);
         localStorage.setItem("wwv_feedback_email", newEmail);
-    };
-
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(e.target.files || []);
-        if (files.length === 0) return;
-
-        const readers = files.map((file) => new Promise<string>((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    resolve((event.target?.result as string) || "");
-                };
-                reader.readAsDataURL(file);
-            }));
-
-        Promise.all(readers).then((dataUrls) => {
-            setScreenshots((prev) => [...prev, ...dataUrls.filter(Boolean)]);
-        });
-
-        // Reset input
-        e.target.value = "";
-    };
-
-    const handleTakeScreenshot = async () => {
-        setTakingScreenshot(true);
-
-        // Wait for React to render the hidden dialog state
-        await new Promise((r) => { setTimeout(r, 50); });
-
-        try {
-            // @ts-expect-error - preferCurrentTab is a recent addition
-            const stream = await navigator.mediaDevices.getDisplayMedia({ video: { preferCurrentTab: true } });
-            const video = document.createElement("video");
-            video.srcObject = stream;
-            video.play();
-
-            await new Promise((resolve) => {
-                video.onloadedmetadata = resolve;
-            });
-
-            // Wait 800ms to allow the browser's native "Choose what to share" dialog
-            // to completely finish its fade-out animation from the OS before we capture the frame.
-            await new Promise((r) => { setTimeout(r, 800); });
-
-            const canvas = document.createElement("canvas");
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            const ctx = canvas.getContext("2d");
-            if (ctx) {
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                setScreenshots((prev) => [...prev, canvas.toDataURL("image/jpeg", 0.9)]);
-            }
-
-            stream.getTracks().forEach((t) => t.stop());
-        } catch (err) {
-            console.error("Screen capture failed or was cancelled:", err);
-        } finally {
-            setTakingScreenshot(false);
-        }
-    };
-
-    const removeScreenshot = (index: number) => {
-        setScreenshots((prev) => prev.filter((_, i) => i !== index));
     };
 
     if (!feedbackDialogOpen || takingScreenshot) return null;
@@ -150,7 +91,7 @@ export function FeedbackDialog() {
             setDescription("");
             setSteps("");
             setType("Bug Report");
-            setScreenshots([]);
+            resetScreenshots();
             setFeedbackDialogOpen(false);
         } catch (error) {
             console.error("Failed to submit feedback:", error);
@@ -187,24 +128,7 @@ export function FeedbackDialog() {
           </div>
 
           <div className={styles.content}>
-            <div className={styles.section}>
-              <div className={styles.label}>Feedback Type</div>
-              <div className={styles.radioGroup}>
-                {["Bug Report", "Feature Request", "Auth and Billing", "General Feedback"].map((opt) => (
-                  <label key={opt} className={styles.radioOption}>
-                    <input
-                      type="radio"
-                      name="feedbackType"
-                      value={opt}
-                      checked={type === opt}
-                      onChange={(e) => setType(e.target.value)}
-                      className={styles.radioInput}
-                    />
-                    <span className={styles.radioLabel}>{opt}</span>
-                  </label>
-                            ))}
-              </div>
-            </div>
+            <FeedbackTypeSelector value={type} onChange={setType} />
 
             <div className={styles.section}>
               <div className={styles.label}>Description</div>
@@ -246,49 +170,14 @@ export function FeedbackDialog() {
             </div>
 
             <div className={styles.checkboxGroup}>
-              {screenshots.length > 0 && (
-                <div className={styles.previewList}>
-                  {screenshots.map((src, i) => (
-                    <div key={i} className={styles.previewContainer}>
-                      <Image
-                        src={src}
-                        alt={`Screenshot ${i + 1}`}
-                        className={styles.previewImage}
-                        width={100}
-                        height={60}
-                        unoptimized
-                      />
-                      <button
-                        type="button"
-                        className={styles.removeScreenshot}
-                        onClick={() => removeScreenshot(i)}
-                        title="Remove screenshot"
-                      >
-                        <X size={10} strokeWidth={3} />
-                      </button>
-                    </div>
-                                ))}
-                </div>
-                        )}
-
-              <div className={styles.actionRow}>
-                <button type="button" className={styles.attachAction} onClick={handleTakeScreenshot}>
-                  <Paperclip size={16} />
-                  <span>Take screenshot</span>
-                </button>
-                <button type="button" className={styles.attachAction} onClick={() => fileInputRef.current?.click()}>
-                  <Upload size={16} />
-                  <span>Upload image</span>
-                </button>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  ref={fileInputRef}
-                  style={{ display: "none" }}
-                  onChange={handleFileUpload}
-                />
-              </div>
+              <AttachmentStrip
+                screenshots={screenshots}
+                fileInputRef={fileInputRef}
+                onTakeScreenshot={handleTakeScreenshot}
+                onUploadClick={() => fileInputRef.current?.click()}
+                onFileChange={handleFileUpload}
+                onRemove={removeScreenshot}
+              />
 
               <label className={styles.checkboxOption}>
                 <input
