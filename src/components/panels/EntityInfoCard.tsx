@@ -7,6 +7,7 @@
  * @module src/components/panels
  */
 
+import { memo } from "react";
 import { useStore } from "@/core/state/store";
 import { pluginManager } from "@/core/plugins/PluginManager";
 import { PluginIcon } from "@/components/common/PluginIcon";
@@ -31,8 +32,12 @@ const SEVERITY_LABELS: Record<number, string> = {
  * @description A screen-space overlay that provides real-time entity snapshots.
  * It dynamically adjusts its screen position to remain visible and switches
  * content based on the hovered entity's plugin-specific properties.
+ *
+ * Memoized: the component is prop-less and fully store-driven, so React.memo
+ * keeps it from re-rendering when its parent (AppShell) re-renders for unrelated
+ * reasons (boot phase, active bottom panel, theme, …).
  */
-export function EntityInfoCard() {
+function EntityInfoCardBase() {
     const hoveredEntity = useStore((s) => s.hoveredEntity);
     const screenPos = useStore((s) => s.hoveredScreenPosition);
     const selectedEntity = useStore((s) => s.selectedEntity);
@@ -233,3 +238,5 @@ export function EntityInfoCard() {
       </div>
     );
 }
+
+export const EntityInfoCard = memo(EntityInfoCardBase);
