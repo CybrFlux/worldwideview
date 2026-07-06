@@ -1,0 +1,220 @@
+/**
+ * personal-api-keys.module.css
+ * Styles for the "API & MCP Access" section of the Keys & Access modal.
+ * Replaces the inline CSS-in-JS style objects that previously lived in
+ * PersonalApiKeysSection.tsx. Colors and spacing use design tokens.
+ */
+
+.section {
+    margin-bottom: var(--space-lg);
+}
+
+.subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.subtitleSpaced {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: var(--space-md);
+}
+
+.errorText {
+    font-size: 11px;
+    color: #ef4444;
+}
+
+.input {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    width: 100%;
+    outline: none;
+}
+
+.nameInput {
+    font-family: inherit;
+    margin-bottom: var(--space-sm);
+}
+
+.tokenInput {
+    font-family: var(--font-mono);
+}
+
+.button {
+    background: none;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.iconBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--space-xs);
+    display: flex;
+    align-items: center;
+}
+
+/* ── Loading + empty states ────────────────────────────── */
+
+.loading {
+    display: flex;
+    justify-content: center;
+    color: var(--text-muted);
+    padding: var(--space-md) 0;
+}
+
+.spinner {
+    animation: personal-api-keys-spin 1s linear infinite;
+}
+
+@keyframes personal-api-keys-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-xl) 0;
+}
+
+.emptyIcon {
+    color: var(--text-muted);
+}
+
+.emptyTitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.keyList {
+    margin-bottom: var(--space-md);
+}
+
+.limitNote {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: var(--space-xs);
+}
+
+.generateError {
+    font-size: 11px;
+    color: #ef4444;
+    margin-top: var(--space-xs);
+}
+
+/* ── Key row ───────────────────────────────────────────── */
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.rowLast {
+    border-bottom: none;
+}
+
+.rowName {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 400;
+}
+
+.rowMeta {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.rowActions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.revokeConfirm {
+    color: #ef4444;
+    font-size: 11px;
+    gap: var(--space-xs);
+}
+
+.revokeCancel {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.revokeAsk {
+    color: var(--text-muted);
+}
+
+/* ── Generated key reveal ──────────────────────────────── */
+
+.reveal {
+    margin-top: var(--space-md);
+}
+
+.revealWarning {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: var(--radius-sm);
+    padding: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-sm);
+}
+
+.revealWarningIcon {
+    color: var(--accent-amber);
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.revealWarningText {
+    font-size: 11px;
+    color: var(--accent-amber);
+    line-height: 1.5;
+}
+
+.revealRow {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.copyButton {
+    color: var(--text-primary);
+}
+
+.copyButtonCopied {
+    color: #22c55e;
+}
+
+.doneButton {
+    width: 100%;
+    justify-content: center;
+    margin-top: var(--space-sm);
+}
