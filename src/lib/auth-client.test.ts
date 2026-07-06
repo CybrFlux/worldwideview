@@ -8,6 +8,13 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 
+/**
+ * resolveBaseUrl() resolution order:
+ *   1. NEXT_PUBLIC_APP_URL env var (if set)
+ *   2. window.location.origin (browser runtime, when window is defined)
+ *   3. "http://localhost:3000" literal (SSR / no window)
+ */
+
 // ---------------------------------------------------------------------------
 // Hoisted mocks
 // ---------------------------------------------------------------------------
@@ -28,6 +35,7 @@ const ORIGINAL_APP_URL = process.env.NEXT_PUBLIC_APP_URL;
 describe("auth-client module", () => {
     afterEach(() => {
         vi.clearAllMocks();
+        vi.unstubAllGlobals();
         process.env.NEXT_PUBLIC_APP_URL = ORIGINAL_APP_URL;
         vi.resetModules();
     });
@@ -61,12 +69,26 @@ describe("auth-client module", () => {
         expect(callArg.baseURL).toBe("https://app.wwv.local");
     });
 
-    it("falls back to localhost:3000 when NEXT_PUBLIC_APP_URL is not set", async () => {
+    it("falls back to window.location.origin when NEXT_PUBLIC_APP_URL is not set (browser)", async () => {
         delete process.env.NEXT_PUBLIC_APP_URL;
+        vi.stubGlobal("window", { location: { origin: "https://runtime.wwv.local" } });
         mockCreateAuthClient.mockReturnValue({ signIn: { email: vi.fn() }, useSession: vi.fn() });
 
         vi.resetModules();
-        const mod = await import("@/lib/auth-client");
+        await import("@/lib/auth-client");
+
+        expect(mockCreateAuthClient).toHaveBeenCalled();
+        const callArg = mockCreateAuthClient.mock.calls[0][0] || {};
+        expect(callArg.baseURL).toBe("https://runtime.wwv.local");
+    });
+
+    it("falls back to localhost:3000 when neither env var nor window is available (SSR)", async () => {
+        delete process.env.NEXT_PUBLIC_APP_URL;
+        vi.stubGlobal("window", undefined);
+        mockCreateAuthClient.mockReturnValue({ signIn: { email: vi.fn() }, useSession: vi.fn() });
+
+        vi.resetModules();
+        await import("@/lib/auth-client");
 
         expect(mockCreateAuthClient).toHaveBeenCalled();
         const callArg = mockCreateAuthClient.mock.calls[0][0] || {};

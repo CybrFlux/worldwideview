@@ -20,7 +20,8 @@ import { createAuthClient } from "better-auth/react";
  * Trailing slashes are stripped for consistency.
  */
 function resolveBaseUrl(): string {
-    const raw = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const raw = process.env.NEXT_PUBLIC_APP_URL
+        || (typeof window !== "undefined" ? window.location.origin : "http://localhost:3000");
     return raw.replace(/\/+$/, "");
 }
 
