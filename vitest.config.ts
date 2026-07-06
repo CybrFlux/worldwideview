@@ -15,6 +15,7 @@ export default defineConfig({
         include: [
             'src/lib/**/*.{test,spec}.{js,ts,jsx,tsx}',
             'src/core/**/*.{test,spec}.{js,ts,jsx,tsx}',
+            'src/features/**/*.{test,spec}.{js,ts,jsx,tsx}',
             'src/hooks/**/*.{test,spec}.{js,ts,jsx,tsx}',
             'src/plugins/**/*.{test,spec}.{js,ts,jsx,tsx}',
             'src/components/**/*.{test,spec}.{js,ts,jsx,tsx}',
