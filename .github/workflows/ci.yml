@@ -27,14 +27,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Non-blocking dependency audit. Surfaces high / critical vulnerabilities
-  # in the CI output without failing the build. Flip `continue-on-error` to
-  # `false` once the current transitive vulns (see #97) are resolved.
+  # Blocking dependency audit. Fails the build on any high- or critical-severity
+  # advisory. Moderate/low advisories are reported but do not fail here; they are
+  # tracked continuously by the scheduled dependency-audit.yml workflow. The
+  # current tree has 0 high/critical and 4 moderate advisories, so this gate is
+  # green today. Do not lower `--audit-level` without a plan to clear the backlog.
   audit:
     name: Dependency Audit
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    continue-on-error: true
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -43,7 +46,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm audit --audit-level high || true
+      - run: pnpm audit --audit-level high
 
   # Trivy filesystem / dependency scan of the repository source and lockfiles.
   # This complements the Trivy IMAGE scans in docker-publish.yml / shared-docker.yml
