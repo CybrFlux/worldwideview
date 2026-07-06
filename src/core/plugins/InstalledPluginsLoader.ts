@@ -1,10 +1,10 @@
-/* eslint-disable no-console */
 /**
  * @file InstalledPluginsLoader.ts
  * @description Scans the database for previously installed marketplace plugins,
  * parses their stored manifests, and registers them with the PluginManager.
  */
 
+import { logger } from "@/lib/logger";
 import type { PluginManifest } from "@/core/plugins/PluginManifest";
 import { validateManifest } from "@/core/plugins/validateManifest";
 import { pluginManager } from "@/core/plugins/PluginManager";
@@ -51,7 +51,7 @@ export async function loadInstalledPlugins(): Promise<number> {
         }
 
         if (loaded > 0) {
-            console.log(`[InstalledPlugins] Loaded ${loaded} plugin(s)`);
+            logger.debug(`[InstalledPlugins] Loaded ${loaded} plugin(s)`);
         }
     } catch (err) {
         console.error("[InstalledPlugins] Failed to read database:", err);

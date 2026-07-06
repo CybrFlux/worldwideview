@@ -36,7 +36,14 @@ const config = [
 
             // Pre-existing — flagged in the original code review (#96):
             "@typescript-eslint/no-explicit-any": "warn",
-            "no-console": "off",
+            // Forbid raw `console.log` — route through `@/lib/logger` (whose
+            // debug/info levels gate off in production) instead. All other
+            // console methods in current use stay allowed. `warn` level matches
+            // the repo's lint-debt convention; promote to `error` once settled.
+            "no-console": [
+                "warn",
+                { allow: ["warn", "error", "info", "debug", "time", "timeEnd", "table", "group", "groupCollapsed", "groupEnd"] },
+            ],
 
             // React 19 hook-purity rules from eslint-plugin-react-hooks 7+:
             // (These were previously hallucinated or require extra plugins)

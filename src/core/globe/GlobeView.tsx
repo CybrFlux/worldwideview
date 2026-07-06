@@ -3,6 +3,7 @@
 
 // @refresh reset
 
+import { logger } from "@/lib/logger";
 import React, { useEffect, useRef, useMemo } from "react";
 import {
  Ion, buildModuleUrl, Entity as CesiumEntity, Transforms, Matrix4, Cartesian3, HeadingPitchRoll, Math as CesiumMath
@@ -259,7 +260,7 @@ enableLighting,
                 console.error(`[GlobeView] Synchronous error initializing plugin component ${managed.plugin.id}:`, err);
             }
         });
-        // console.log(`[GlobeView] Recomputing PluginGlobeComponents. Count: ${components.length}`);
+        // logger.debug(`[GlobeView] Recomputing PluginGlobeComponents. Count: ${components.length}`);
         return components;
     }, [layers, viewerReady]);
 

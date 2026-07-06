@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import type { PluginTicket } from "@worldwideview/wwv-plugin-sdk";
 import { decryptCredential } from "@/lib/auth/encryption";
 import { prisma as db } from "@/lib/db";
@@ -52,14 +53,14 @@ async function exchangeApiKey(apiKey: string, pluginId: string): Promise<PluginT
         throw new Error("[ticketClient] Token exchange response missing 'token' field.");
     }
 
-    console.log("[ticketClient] Successfully exchanged credential for JWT.");
+    logger.debug("[ticketClient] Successfully exchanged credential for JWT.");
     return data.token as PluginTicket;
 }
 
 async function fetchTicket(pluginId: string): Promise<PluginTicket> {
     const envApiKey = process.env.MARKETPLACE_API_KEY?.trim();
     if (envApiKey) {
-        console.log(`[ticketClient] Using MARKETPLACE_API_KEY credential (edition: ${isDemo ? "demo" : isCloud ? "cloud" : "local"})`);
+        logger.debug(`[ticketClient] Using MARKETPLACE_API_KEY credential (edition: ${isDemo ? "demo" : isCloud ? "cloud" : "local"})`);
         return await exchangeApiKey(envApiKey, pluginId);
     }
 

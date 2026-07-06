@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { isDemo } from "@/core/edition";
 import { validateManifest } from "@/core/plugins/validateManifest";
 import { prisma } from "../db";
@@ -57,7 +58,7 @@ export async function seedDefaultPlugins(): Promise<void> {
             return;
         }
 
-        console.log(
+        logger.debug(
             `[DefaultPlugins] Fresh install detected — seeding ${verified.size} verified plugins…`,
         );
 
@@ -101,7 +102,7 @@ export async function seedDefaultPlugins(): Promise<void> {
         }
 
         await markSeeded();
-        console.log(
+        logger.debug(
             `[DefaultPlugins] Seeded ${installed}/${verified.size} plugins`,
         );
     } catch (err) {

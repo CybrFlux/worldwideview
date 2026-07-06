@@ -2,6 +2,7 @@
  * Manages polling intervals for each plugin.
  * Supports start, stop, pause, and exponential backoff on errors.
  */
+import { logger } from "@/lib/logger";
 import { useStore } from "@/core/state/store";
 
 interface PollingTask {
@@ -29,7 +30,7 @@ class PollingManager {
             this.tasks.forEach((task, pluginId) => {
                 const newInterval = state.dataConfig.pollingIntervals[pluginId];
                 if (newInterval && newInterval !== task.intervalMs) {
-                    console.log(`[PollingManager] Updating interval for ${pluginId} to ${newInterval}ms`);
+                    logger.debug(`[PollingManager] Updating interval for ${pluginId} to ${newInterval}ms`);
                     task.intervalMs = newInterval;
                     // If already running, restart with new interval
                     if (task.timerId) {

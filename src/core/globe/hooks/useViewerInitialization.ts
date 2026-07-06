@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { useCallback, useRef, useState } from "react";
 import type { Viewer as CesiumViewer } from "cesium";
 import {
@@ -97,7 +98,7 @@ export function useViewerInitialization(sceneSettings: any) {
                     viewer.scene.primitives.add(tileset);
 
                     const removeListener = tileset.initialTilesLoaded.addEventListener(() => {
-                        console.log("[GlobeView] Initial tiles loaded — syncing state.");
+                        logger.debug("[GlobeView] Initial tiles loaded — syncing state.");
                         useStore.getState().updateMapConfig({ baseLayerId: "google-3d" });
                         clearTimeout(globalTimeout);
                         fireGlobeReady();

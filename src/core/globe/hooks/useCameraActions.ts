@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { useEffect } from "react";
 import type { Viewer as CesiumViewer } from "cesium";
 import {
@@ -12,7 +13,7 @@ export function useCameraActions(viewer: CesiumViewer | null, isReady: boolean) 
 
         const unsubFace = dataBus.on("cameraFaceTowards", ({ lat, lon, alt }) => {
             if (!viewer || viewer.isDestroyed()) return;
-            console.log("[GlobeView] Native faceTowards", lat, lon, alt);
+            logger.debug("[GlobeView] Native faceTowards", lat, lon, alt);
             const target = Cartesian3.fromDegrees(lon, lat, alt);
             const offset = Cartesian3.subtract(
                 viewer.camera.positionWC,

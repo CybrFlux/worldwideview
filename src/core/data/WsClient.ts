@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import type { WsStreamPayload, GeoEntity } from "@worldwideview/wwv-plugin-sdk";
 import { dataBus } from "./DataBus";
 import { pluginManager } from "../plugins/PluginManager";
@@ -238,7 +239,7 @@ class WebSocketClient {
     if (engine.subscriptions.size === 0) {
       engine.cleanupTimer = setTimeout(() => {
         if (engine.subscriptions.size === 0) {
-          console.log(`[WSClient] No subscriptions remain for ${engineUrl}. Closing connection.`);
+          logger.debug(`[WSClient] No subscriptions remain for ${engineUrl}. Closing connection.`);
           if (engine.reconnectTimer) clearTimeout(engine.reconnectTimer);
           if (engine.stableConnectionTimer) clearTimeout(engine.stableConnectionTimer);
           if (engine.authTimeoutTimer) { clearTimeout(engine.authTimeoutTimer); engine.authTimeoutTimer = null; }

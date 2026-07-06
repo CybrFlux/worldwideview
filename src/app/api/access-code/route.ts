@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextResponse } from "next/server";
 import { crossServiceAuth } from "@/lib/cross-service/middleware";
 import { prisma } from "@/lib/db";
@@ -8,7 +9,7 @@ export async function POST(request: Request) {
     const rawBody = await request.clone().text();
     let body: { code?: string; userId?: string; email?: string };
 
-    console.log("[access-code] request received", {
+    logger.debug("[access-code] request received", {
         bodySize: rawBody.length,
         hasCode: rawBody.includes('"code"'),
         hasUserId: rawBody.includes('"userId"'),
@@ -63,26 +64,26 @@ export async function POST(request: Request) {
         );
     }
 
-    console.log("[access-code] validation passed", { userId: body.userId, codePrefix: body.code.slice(0, 4), hasEmail: !!body.email });
+    logger.debug("[access-code] validation passed", { userId: body.userId, codePrefix: body.code.slice(0, 4), hasEmail: !!body.email });
 
     let user = await prisma.betterAuthUser.findUnique({
         where: { id: body.userId },
         select: { id: true, email: true },
     });
 
-    console.log("[access-code] lookup by id", { userId: body.userId, found: !!user });
+    logger.debug("[access-code] lookup by id", { userId: body.userId, found: !!user });
 
     if (!user && body.email) {
-        console.log("[access-code] lookup by email", { email: body.email });
+        logger.debug("[access-code] lookup by email", { email: body.email });
         user = await prisma.betterAuthUser.findUnique({
             where: { email: body.email },
             select: { id: true, email: true },
         });
-        console.log("[access-code] lookup by email result", { email: body.email, found: !!user });
+        logger.debug("[access-code] lookup by email result", { email: body.email, found: !!user });
     }
 
     if (!user && body.email) {
-        console.log("[access-code] creating user", { email: body.email });
+        logger.debug("[access-code] creating user", { email: body.email });
         user = await prisma.betterAuthUser.create({
             data: {
                 email: body.email,
@@ -90,7 +91,7 @@ export async function POST(request: Request) {
             },
             select: { id: true, email: true },
         });
-        console.log("[access-code] user created", { userId: user.id, email: user.email });
+        logger.debug("[access-code] user created", { userId: user.id, email: user.email });
     }
 
     if (!user) {
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
     }
 
     const method = user.id === body.userId ? "id" : body.email === user.email ? "email" : "created";
-    console.log("[access-code] user resolved", { userId: user.id, email: user.email, method });
+    logger.debug("[access-code] user resolved", { userId: user.id, email: user.email, method });
 
     const membership = await prisma.pluginMember.findFirst({
         where: { userId: user.id },
@@ -126,7 +127,7 @@ export async function POST(request: Request) {
             details: `No pluginMember found for userId ${user.id}`,
         }, { status: 404 });
     }
-    console.log("[access-code] user organization resolved", {
+    logger.debug("[access-code] user organization resolved", {
         userId: user.id,
         organizationId: membership.organizationId,
     });
@@ -149,7 +150,7 @@ export async function POST(request: Request) {
                 trialEndsAt,
             },
         });
-        console.log("[access-code] tier upserted", {
+        logger.debug("[access-code] tier upserted", {
             organizationId: membership.organizationId,
             tier: tier.tier,
             status: tier.status,
@@ -167,7 +168,7 @@ export async function POST(request: Request) {
         );
     }
 
-    console.log("[access-code] access code applied successfully", {
+    logger.debug("[access-code] access code applied successfully", {
         userId: user.id,
         email: user.email,
         organizationId: membership.organizationId,
