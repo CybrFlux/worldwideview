@@ -78,11 +78,34 @@ if (!fs.existsSync(envPath)) {
   }
 }
 
+// Ensure Postgres credentials exist in .env. docker-compose.yml requires
+// POSTGRES_USER / POSTGRES_PASSWORD with no fallback, and this script starts the
+// db container below, so they MUST be present in the file compose reads (.env).
+// Generate a strong password on first run so no two machines share a weak
+// default, and keep the DATABASE_URL below in sync with it.
+const ensureEnvVar = (key, generate) => {
+  let content = fs.readFileSync(envPath, 'utf8');
+  const active = content.match(new RegExp(`^\\s*${key}\\s*=\\s*"?([^"\\r\\n]+)"?\\s*$`, 'm'));
+  if (active && active[1]) {
+    process.env[key] = active[1];
+    return active[1];
+  }
+  const value = process.env[key] && process.env[key].length > 0 ? process.env[key] : generate();
+  process.env[key] = value;
+  if (content.length > 0 && !content.endsWith('\n')) content += '\n';
+  content += `${key}=${value}\n`;
+  fs.writeFileSync(envPath, content, 'utf8');
+  console.log(`🔑 [Telemetry] Generated ${key} in .env (first run).`);
+  return value;
+};
+const dbUser = ensureEnvVar('POSTGRES_USER', () => 'postgres');
+const dbPass = ensureEnvVar('POSTGRES_PASSWORD', () => crypto.randomBytes(24).toString('hex'));
+
 {
   const envContent = fs.readFileSync(envPath, 'utf8');
   const lines = envContent.split(/\r?\n/);
-  
-  const targetUrl = `DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:${port}/worldwideview?schema=public"`;
+
+  const targetUrl = `DATABASE_URL="postgresql://${dbUser}:${dbPass}@127.0.0.1:${port}/worldwideview?schema=public"`;
   let foundTargetActive = false;
   let linesModified = false;
   
