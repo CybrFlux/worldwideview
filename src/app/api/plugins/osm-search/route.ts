@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextResponse } from "next/server";
 
 import https from "https";
@@ -62,12 +63,12 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Missing query" }, { status: 400 });
         }
 
-        console.log(`[OSMSearchProxy] Querying Overpass API mirrors... (length: ${query.length})`);
+        logger.debug(`[OSMSearchProxy] Querying Overpass API mirrors... (length: ${query.length})`);
 
         let lastError = null;
         for (const mirror of OVERPASS_MIRRORS) {
             try {
-                console.log(`[OSMSearchProxy] Trying mirror: ${mirror}`);
+                logger.debug(`[OSMSearchProxy] Trying mirror: ${mirror}`);
                 const res = await tryMirror(mirror, query, 25000); // 25s per mirror
 
                 if (res.ok) {

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { NextResponse } from "next/server";
 import { validateMarketplaceAuth } from "@/lib/marketplace/auth";
 import { upsertPlugin } from "@/lib/marketplace/repository";
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
     try {
         const body = await request.json();
         const { pluginId, version, manifest } = body;
-        console.log(`[Marketplace Install Route] Installing plugin: ${pluginId} v${version || "1.0.0"}`);
+        logger.debug(`[Marketplace Install Route] Installing plugin: ${pluginId} v${version || "1.0.0"}`);
 
         if (!pluginId || typeof pluginId !== "string") {
             return withCors(

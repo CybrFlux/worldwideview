@@ -1,5 +1,6 @@
 "use client";
 
+import { logger } from "@/lib/logger";
 import {
  useEffect, useRef, useState, useCallback
 } from "react";
@@ -74,7 +75,7 @@ export function useMarketplaceSync(hostReady: boolean) {
         }
 
         try {
-            console.log(`[MarketplaceSync] Loading manifest: ${manifest.id}`);
+            logger.debug(`[MarketplaceSync] Loading manifest: ${manifest.id}`);
             await pluginManager.loadFromManifest(manifest);
 
             let shouldEnable = false;
@@ -94,7 +95,7 @@ export function useMarketplaceSync(hostReady: boolean) {
             }
 
             loadedIds.current.add(manifest.id);
-            console.log(`[MarketplaceSync] Hot-loaded plugin "${manifest.id}"`);
+            logger.debug(`[MarketplaceSync] Hot-loaded plugin "${manifest.id}"`);
         } catch (err) {
             console.error(`[MarketplaceSync] Failed to load "${manifest.id}":`, err);
             const store = useStore.getState();

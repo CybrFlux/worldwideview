@@ -8,6 +8,7 @@
 
 "use client";
 
+import { logger } from "@/lib/logger";
 import { useEffect, useRef, useState } from "react";
 import { LayerPanel } from "@/components/panels/LayerPanel";
 import { EntityInfoCard } from "@/components/panels/EntityInfoCard";
@@ -84,7 +85,7 @@ export function AppShell() {
     useEffect(() => {
         const startPlatform = async () => {
             initLogCatcher();
-            console.log("[AppShell] Initializing Platform...");
+            logger.debug("[AppShell] Initializing Platform...");
 
             // Inject host libraries for dynamic plugin loading
             await injectHostGlobals();
@@ -118,7 +119,7 @@ export function AppShell() {
                 }
             }
 
-            console.log("[AppShell] Platform Ready. Waiting for globe tiles...");
+            logger.debug("[AppShell] Platform Ready. Waiting for globe tiles...");
         };
 
         // Guard so boot only starts once regardless of which trigger fires first.
@@ -126,7 +127,7 @@ export function AppShell() {
         const startBootOnce = (reason: string) => {
             if (bootStarted) return;
             bootStarted = true;
-            console.log(`[AppShell] Starting boot sequence (${reason}).`);
+            logger.debug(`[AppShell] Starting boot sequence (${reason}).`);
             boot.startBoot();
         };
 

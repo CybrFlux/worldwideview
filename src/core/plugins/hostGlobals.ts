@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * @file hostGlobals.ts
  * @description Exposes 10 core libraries and utilities on globalThis.__WWV_HOST__:
@@ -9,6 +8,7 @@
  * pantry and must be bundled per-plugin via the plugin's own dependencies.
  */
 
+import { logger } from "@/lib/logger";
 import React from "react";
 import * as ReactDOM from "react-dom";
 import * as jsxRuntime from "react/jsx-runtime";
@@ -84,5 +84,5 @@ export async function injectHostGlobals(): Promise<void> {
     const fallbackWs = envDataEngine ? `${envDataEngine.replace(/^http/, "ws")}/stream` : 'wss://dataengine.worldwideview.dev/stream'; // lint-url: allow (default fallback, gated by env check)
     (globalThis as Record<string, unknown>).__WWV_WS_ENGINE_URL__ = fallbackWs;
 
-    console.log("[HostGlobals] React and SDK injected for dynamic plugins");
+    logger.debug("[HostGlobals] React and SDK injected for dynamic plugins");
 }

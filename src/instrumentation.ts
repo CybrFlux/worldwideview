@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import * as Sentry from "@sentry/nextjs";
 
 export async function register() {
@@ -18,7 +19,7 @@ export async function register() {
       );
     }
     if (process.env.MARKETPLACE_API_KEY && process.env.NEXT_PUBLIC_WWV_EDITION !== "demo" && process.env.NEXT_PUBLIC_WWV_EDITION !== "cloud") {
-      console.log("[startup] Using MARKETPLACE_API_KEY credential source (env var path).");
+      logger.debug("[startup] Using MARKETPLACE_API_KEY credential source (env var path).");
     }
     await import("./sentry.server.config");
   }

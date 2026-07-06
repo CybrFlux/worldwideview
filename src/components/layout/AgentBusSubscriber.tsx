@@ -12,6 +12,7 @@
  * who didn't opt in.
  */
 
+import { logger } from "@/lib/logger";
 import { useEffect } from "react";
 import { dataBus } from "@/core/data/DataBus";
 import { pluginManager } from "@/core/plugins/PluginManager";
@@ -103,7 +104,7 @@ export function AgentBusSubscriber() {
         const builtAt = process.env.NEXT_PUBLIC_WWV_BUILD_AT ?? "";
         const agentBusEnabled = process.env.NEXT_PUBLIC_WWV_AGENT_BUS_ENABLED === "true";
         // eslint-disable-next-line no-console
-        console.log(
+        logger.debug(
             `[wwv build] id=${buildId} built_at=${builtAt} agent_bus=${agentBusEnabled ? "on" : "off"}`,
         );
 

@@ -2,6 +2,8 @@
 // Fetches /manifest from a local data engine to discover available seeders.
 // Used by resolveEngineUrl for per-plugin local vs cloud routing.
 
+import { logger } from "@/lib/logger";
+
 let localManifest: string[] | null = null;
 let manifestFetched = false;
 
@@ -46,13 +48,13 @@ export async function fetchLocalEngineManifest(): Promise<string[] | null> {
 
     const data = await res.json();
     localManifest = data.plugins || [];
-    console.log(
+    logger.debug(
       `[EngineManifest] Local engine detected: ${localManifest!.length} seeders`,
       localManifest
     );
     return localManifest;
   } catch {
-    console.log("[EngineManifest] No local engine detected, using cloud.");
+    logger.debug("[EngineManifest] No local engine detected, using cloud.");
     // We intentionally leave manifestFetched = true here.
     // This caches the failure so we don't incur this timeout penalty
     // every single time a plugin is toggled.

@@ -6,6 +6,7 @@
 
 "use client";
 
+import { logger } from "@/lib/logger";
 import { useEffect, useState } from "react";
 import { pluginManager } from "@/core/plugins/PluginManager";
 import { useStore } from "@/core/state/store";
@@ -33,7 +34,7 @@ export function DevModeSubscriber() {
             ws = new WebSocket("ws://localhost:24601/__wwv_dev__");
 
             ws.onopen = () => {
-                console.log("[DevMode] Connected to WWV Dev Server 🔧");
+                logger.debug("[DevMode] Connected to WWV Dev Server 🔧");
                 setConnected(true);
             };
 
@@ -42,12 +43,12 @@ export function DevModeSubscriber() {
                     const data = JSON.parse(event.data);
 
                     if (data.type === "plugin:added") {
-                        console.log(`[DevMode] Plugin added from CLI: ${data.manifest.id}`);
+                        logger.debug(`[DevMode] Plugin added from CLI: ${data.manifest.id}`);
                         await pluginManager.loadFromManifest(data.manifest);
                         initLayer(data.manifest.id, true);
                         await pluginManager.enablePlugin(data.manifest.id);
                     } else if (data.type === "plugin:updated") {
-                        console.log(`[DevMode] Reloading plugin: ${data.pluginId}`);
+                        logger.debug(`[DevMode] Reloading plugin: ${data.pluginId}`);
                         // Destroy and re-load from manifest for dev hot-reload
                         pluginManager.disablePlugin(data.pluginId);
                         if (data.manifest) {
@@ -66,7 +67,7 @@ export function DevModeSubscriber() {
 
             ws.onclose = () => {
                 if (connected) {
-                    console.log("[DevMode] Disconnected from WWV Dev Server.");
+                    logger.debug("[DevMode] Disconnected from WWV Dev Server.");
                     setConnected(false);
                 }
                 reconnectTimer = setTimeout(connect, 2000);
