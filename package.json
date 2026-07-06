@@ -1,6 +1,6 @@
 {
     "name": "worldwideview",
-    "version": "2.61.2",
+    "version": "2.61.3",
     "private": true,
     "license": "EL-2.0",
     "type": "module",
@@ -50,7 +50,6 @@
         "cesium": "^1.142.0",
         "cheerio": "^1.2.0",
         "hls.js": "^1.6.16",
-        "insecam-api": "^0.0.3",
         "ioredis": "^5.11.1",
         "jose": "^6.2.3",
         "lucide-react": "^1.22.0",
