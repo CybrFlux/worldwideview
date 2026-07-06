@@ -7,7 +7,7 @@
  * @module src/components/panels
  */
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
  CircuitBoard, Download, DownloadCloud, Globe2, Puzzle, Search, Star
 } from "lucide-react";
@@ -39,8 +39,6 @@ export function LayerPanel() {
     const { width, startResizing } = useResizablePanel(280, 260, 800, 'left');
     const leftSidebarOpen = useStore((s) => s.leftSidebarOpen);
     const openMobilePanel = useStore((s) => s.openMobilePanel);
-    const layers = useStore((s) => s.layers);
-    const entitiesByPlugin = useStore((s) => s.entitiesByPlugin);
     const highlightLayerId = useStore((s) => s.highlightLayerId);
     const setHighlightLayerId = useStore((s) => s.setHighlightLayerId);
     const setConfigPanelOpen = useStore((s) => s.setConfigPanelOpen);
@@ -80,8 +78,8 @@ export function LayerPanel() {
         custom: "Custom",
     };
 
-    const handleToggle = (pluginId: string) => {
-        const isEnabled = layers[pluginId]?.enabled;
+    const handleToggle = useCallback((pluginId: string) => {
+        const isEnabled = useStore.getState().layers[pluginId]?.enabled;
         setLayerActive(pluginId, !isEnabled);
         if (!isEnabled) {
             // UI-panel-specific concerns: open config panel and focus the new layer
@@ -97,7 +95,18 @@ export function LayerPanel() {
             }
         }
         trackEvent("layer-toggle", { layer: pluginId, enabled: !isEnabled });
-    };
+    }, []);
+
+    const handleSelect = useCallback((pluginId: string) => {
+        const currentHighlight = useStore.getState().highlightLayerId;
+        const newId = currentHighlight === pluginId ? null : pluginId;
+        setHighlightLayerId(newId);
+        if (newId) {
+            setSelectedEntity(null);
+            setConfigPanelOpen(true);
+            setActiveConfigTab("intel");
+        }
+    }, [setHighlightLayerId, setSelectedEntity, setConfigPanelOpen, setActiveConfigTab]);
 
     const [activeTab, setActiveTab] = useState<"layers" | "imagery" | "favorites" | "import" | "plugins">("layers");
     const fontSize = "13px";
@@ -219,32 +228,15 @@ export function LayerPanel() {
                   >
                     {categoryLabels[category] || category}
                   </div>
-                  {plugins.map((managed) => {
-                                    const isEnabled = layers[managed.plugin.id]?.enabled || false;
-                                    const isLoading = layers[managed.plugin.id]?.loading || false;
-                                    const count = (entitiesByPlugin[managed.plugin.id] || []).length;
-
-                                    return (
-                                      <LayerItem
-                                        key={managed.plugin.id}
-                                        plugin={managed.plugin}
-                                        isEnabled={isEnabled}
-                                        isLoading={isLoading}
-                                        entityCount={count}
-                                        isSelected={highlightLayerId === managed.plugin.id}
-                                        onToggle={() => handleToggle(managed.plugin.id)}
-                                        onSelect={() => {
-                                                const newId = highlightLayerId === managed.plugin.id ? null : managed.plugin.id;
-                                                setHighlightLayerId(newId);
-                                                if (newId) {
-                                                    setSelectedEntity(null);
-                                                    setConfigPanelOpen(true);
-                                                    setActiveConfigTab("intel");
-                                                }
-                                            }}
-                                      />
-                                    );
-                                })}
+                  {plugins.map((managed) => (
+                    <LayerItem
+                      key={managed.plugin.id}
+                      plugin={managed.plugin}
+                      isSelected={highlightLayerId === managed.plugin.id}
+                      onToggle={handleToggle}
+                      onSelect={handleSelect}
+                    />
+                  ))}
                 </div>
                         ))}
             </div>

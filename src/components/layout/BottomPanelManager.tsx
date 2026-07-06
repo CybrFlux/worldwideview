@@ -5,23 +5,17 @@ import { useStore } from "@/core/state/store";
 import { pluginManager } from "@/core/plugins/PluginManager";
 import { Timeline } from "@/components/timeline/Timeline";
 import { PluginErrorBoundary } from "@/components/common/PluginErrorBoundary";
+import { BottomDock } from "./BottomDock";
 
 export function BottomPanelManager() {
     const activeBottomPanel = useStore((s) => s.activeBottomPanel);
     const setActiveBottomPanel = useStore((s) => s.setActiveBottomPanel);
     const bottomPanelHeight = useStore((s) => s.bottomPanelHeight);
     const setBottomPanelHeight = useStore((s) => s.setBottomPanelHeight);
-    const layers = useStore((s) => s.layers);
 
     const [mountedPanel, setMountedPanel] = useState<string | null>(activeBottomPanel);
 
     const resizeRef = useRef<HTMLDivElement>(null);
-
-    // Get all registered plugins that provide a bottom panel component
-    const plugins = pluginManager.getAllPlugins().map((p) => p.plugin);
-    const dockablePlugins = plugins.filter(
-        (p) => p.getBottomPanelComponent !== undefined && layers[p.id]?.enabled
-    );
 
     const isCoveredRef = useRef(false);
     const isDraggingRef = useRef(false);
@@ -134,34 +128,7 @@ export function BottomPanelManager() {
     return (
         <div className="bottom-panel-system">
             {/* Dock: Always visible above the panel */}
-            <div className={`bottom-panel-dock ${!activeBottomPanel ? "floating-pills" : ""}`}>
-                <button
-                    className={`dock-btn ${activeBottomPanel === "timeline" ? "active" : ""}`}
-                    onClick={() => setActiveBottomPanel(activeBottomPanel === "timeline" ? null : "timeline")}
-                    title="Timeline"
-                >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <polyline points="12 6 12 12 16 14" />
-                    </svg>
-                    <span className="dock-btn-label">Timeline</span>
-                </button>
-                
-                {dockablePlugins.map((plugin) => (
-                    <button
-                        key={plugin.id}
-                        className={`dock-btn ${activeBottomPanel === plugin.id ? "active" : ""}`}
-                        onClick={() => setActiveBottomPanel(activeBottomPanel === plugin.id ? null : plugin.id)}
-                        title={plugin.name || plugin.id}
-                    >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                            <path d="M3 9h18" />
-                        </svg>
-                        <span className="dock-btn-label">{plugin.name || plugin.id}</span>
-                    </button>
-                ))}
-            </div>
+            <BottomDock />
 
             {/* Active Panel Shell */}
             <div 

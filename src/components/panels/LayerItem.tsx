@@ -4,28 +4,23 @@
  * @file LayerItem.tsx
  * @description Individual layer item component used within the LayerPanel.
  * Displays plugin metadata, status indicators, and toggle controls.
+ *
+ * Subscribes narrowly to its own `layers[pluginId]` entry so that only the item
+ * whose state changed re-renders on a data poll — the parent LayerPanel no
+ * longer subscribes to the whole entity/layer maps. The component is wrapped in
+ * React.memo; stable per-id callbacks from the parent keep it from re-rendering
+ * when siblings change.
  * @module src/components/panels
  */
 
+import { memo } from "react";
 import { ShieldAlert, Wrench } from "lucide-react";
 import { PluginIcon } from "@/components/common/PluginIcon";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { pluginManager } from "@/core/plugins/PluginManager";
+import { useStore } from "@/core/state/store";
 import type { WorldPlugin } from "@/core/plugins/PluginTypes";
 import "./LayerItem.css";
-
-// ─── Category Labels ────────────────────────────────────────
-
-const CATEGORY_LABELS: Record<string, string> = {
-    aviation: "Aviation",
-    maritime: "Maritime",
-    "natural-disaster": "Natural Disaster",
-    conflict: "Conflict",
-    infrastructure: "Infrastructure",
-    cyber: "Cyber",
-    economic: "Economic",
-    custom: "Custom",
-};
 
 // ─── Source / Trust Helpers ─────────────────────────────────
 
@@ -75,40 +70,37 @@ function TrustIcon({ pluginId, pluginName }: { pluginId: string; pluginName: str
  * @interface LayerItemProps
  * @description Properties for the LayerItem component.
  * @property {WorldPlugin} plugin - The plugin instance to represent.
- * @property {boolean} isEnabled - Whether the layer is currently active on the globe.
- * @property {boolean} isLoading - Whether the layer is currently fetching data.
- * @property {number} entityCount - The number of entities currently rendered for this layer.
  * @property {boolean} [isSelected] - Whether this layer is focused in the config panel.
- * @property {function} onToggle - Callback to toggle the layer's enabled state.
- * @property {function} [onSelect] - Callback to focus the layer in the config panel.
+ * @property {function} onToggle - Callback to toggle the layer's enabled state (receives the plugin id).
+ * @property {function} [onSelect] - Callback to focus the layer in the config panel (receives the plugin id).
  */
 interface LayerItemProps {
     plugin: WorldPlugin;
-    isEnabled: boolean;
-    isLoading: boolean;
-    entityCount: number;
     isSelected?: boolean;
-    onToggle: () => void;
-    onSelect?: () => void;
+    onToggle: (pluginId: string) => void;
+    onSelect?: (pluginId: string) => void;
 }
 
 /**
  * @component LayerItem
  * @description A list item representing a single data layer with status feedback.
  */
-export function LayerItem({
+function LayerItemBase({
     plugin,
-    isEnabled,
-    isLoading,
-    entityCount,
     isSelected,
     onToggle,
     onSelect,
 }: LayerItemProps) {
+    // Narrow, per-item subscription: only this item re-renders when its own
+    // layer state changes; sibling items keep their stable references.
+    const isEnabled = useStore((s) => s.layers[plugin.id]?.enabled ?? false);
+    const isLoading = useStore((s) => s.layers[plugin.id]?.loading ?? false);
+    const entityCount = useStore((s) => s.layers[plugin.id]?.entityCount ?? 0);
+
     return (
       <div
         className={`layer-item ${isSelected ? "layer-item--selected" : ""}`}
-        onClick={onSelect}
+        onClick={() => onSelect?.(plugin.id)}
       >
         <span className="layer-item__icon">
           <PluginIcon icon={plugin.icon} size={18} />
@@ -137,9 +129,11 @@ export function LayerItem({
           className={`layer-item__toggle ${isEnabled ? "layer-item__toggle--on" : ""}`}
           onClick={(e) => {
                     e.stopPropagation();
-                    onToggle();
+                    onToggle(plugin.id);
                 }}
         />
       </div>
     );
 }
+
+export const LayerItem = memo(LayerItemBase);
