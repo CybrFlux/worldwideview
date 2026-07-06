@@ -107,7 +107,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @worldwideview/wwv-plugin-sdk build
       - run: npx prisma generate
-      - run: pnpm exec vitest run --coverage || true
+      - run: pnpm exec vitest run --coverage
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
